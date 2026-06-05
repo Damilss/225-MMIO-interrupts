@@ -33,7 +33,7 @@ printint:
 	
 printstring:
 	# This function prints a string
-	addi sp, sp, -16
+	addi sp, sp, -16	# Callee setup
 	sw ra, 12(sp)
 	sw s0, 8(sp)
 	
@@ -55,32 +55,32 @@ printstringforloopdone:
 	lw s0, 8(sp)
 	lw ra, 12(sp)
 	
-	addi sp, sp, 16
+	addi sp, sp, 16		# Callee teardown
 	
 	jalr zero, ra, 0
 	
 printChar:
-	li t0, 0xFFFF0008
+	li t0, 0xFFFF0008	# 0xFFFF0008 = TCR (transmitter control)
 
 wait_display:
 	lw t1, 0(t0)
 	andi t1, t1, 1
 	beqz t1, wait_display
 	
-	li t0, 0xFFFF000C	#displays data
+	li t0, 0xFFFF000C	# Displays data (0xFFFF000c = TDR (transmitter data))
 	sb a0, 0(t0)
 	
 	jalr zero, ra, 0
 	
 readchar:
-	li t0, 0xFFFF0000
+	li t0, 0xFFFF0000	# Receiver Control Register (RCR)
 	
 wait_key:
 	lw t1, 0(t0)
 	andi t1, t1, 1
 	beqz t1, wait_key
 	
-	li t0, 0xFFFF0004
+	li t0, 0xFFFF0004	# 0xFFFF0004 = RDR (data)
 	lbu a0, 0(t0)
 	
 	jalr zero, ra, 0
@@ -123,7 +123,7 @@ readstringloop:
 	
 readstringdone:
 	
-	sb zero, 0(s0)		#callee setting up
+	sb zero, 0(s0)		# callee teardown
 	lw s1, 4(sp)
 	lw s0, 8(sp)
 	lw ra, 12(sp)
@@ -133,7 +133,7 @@ readstringdone:
 	jalr zero, ra, 0
 	
 exit0:
-	la a0, exitmsg
+	la a0, exitmsg		# load exit message stated per assignment
 	jal ra, printstring
 	
 	li a7, 10

@@ -1,5 +1,5 @@
 # Emilio Scott
-# testint
+# testint.asm
 
 .globl main
 
@@ -8,8 +8,7 @@
 ## ===== code ===== ###
 
 main: 
-	la t0, init 
-	jalr ra, t0, 0 
+	jal init
 	li a0, 42		# load *, which is  default character
 	
 while: 
